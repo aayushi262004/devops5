@@ -1,0 +1,27 @@
+---
+- hosts: webserver
+  become: yes
+
+  tasks:
+
+    - name: Stop Tomcat
+      shell: /opt/tomcat/bin/shutdown.sh
+      ignore_errors: yes
+
+    - name: Remove old WAR deployment
+      file:
+        path: /opt/tomcat/webapps/maven-webapp.war
+        state: absent
+
+    - name: Remove old expanded webapp
+      file:
+        path: /opt/tomcat/webapps/maven-webapp
+        state: absent
+
+    - name: Copy new WAR file to Tomcat
+      copy:
+        src: ../target/maven-webapp.war
+        dest: /opt/tomcat/webapps/maven-webapp.war
+
+    - name: Start Tomcat
+      shell: /opt/tomcat/bin/startup.sh
